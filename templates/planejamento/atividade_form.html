@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}{% if action == 'nova' %}➕ Nova Atividade{% else %}✏️ Editar Atividade{% endif %}{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>{% if action == 'nova' %}🌟 Nova Atividade{% else %}✏️ Editar Atividade{% endif %}</h1>
+  <p>Plano: <strong>{{ plano.escola.nome }}</strong> — {{ plano.data_inicio|date:"d/m" }} a {{ plano.data_fim|date:"d/m/Y" }} 📅</p>
+</div>
+
+<form method="post">
+  {% csrf_token %}
+
+  <div class="card" style="margin-bottom:1.5rem;">
+    <div class="card-header">📅 Dia e Identificação</div>
+    <div class="card-body">
+      <div class="grid-2">
+        <div class="form-group">
+          <label><span class="emoji">📅</span> Dia da Semana</label>
+          <select name="dia_semana" class="form-control" required>
+            <option value="">— Selecione —</option>
+            {% for val, label in dia_choices %}
+            <option value="{{ val }}"
+              {% if atividade and atividade.dia_semana == val %}selected{% endif %}>
+              {{ label }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label><span class="emoji">🗓️</span> Data</label>
+          <input type="date" name="data" class="form-control" required
+            value="{{ atividade.data|date:'Y-m-d'|default:'' }}">
+        </div>
+        <div class="form-group">
+          <label><span class="emoji">🔖</span> Código Alfanumérico (BNCC)</label>
+          <input type="text" name="codigo_alfanumerico" class="form-control"
+            placeholder="Ex: EI03CG05, EI03EF09..."
+            value="{{ atividade.codigo_alfanumerico|default:'' }}">
+        </div>
+        <div class="form-group">
+          <label><span class="emoji">🔢</span> Ordem</label>
+          <input type="number" name="ordem" class="form-control" min="0"
+            value="{{ atividade.ordem|default:'0' }}">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:1.5rem;">
+    <div class="card-header">🎓 Conteúdo Pedagógico</div>
+    <div class="card-body">
+      <div class="grid-2">
+        <div class="form-group">
+          <label><span class="emoji">🌿</span> Campo de Experiências</label>
+          <select name="campo_experiencias" class="form-control" required>
+            <option value="">— Selecione —</option>
+            {% for val, label in campo_choices %}
+            <option value="{{ val }}"
+              {% if atividade and atividade.campo_experiencias == val %}selected{% endif %}>
+              {{ label }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label><span class="emoji">💫</span> Aspectos Experienciais</label>
+          <select name="aspectos_experienciais" class="form-control" required>
+            <option value="">— Selecione —</option>
+            {% for val, label in aspecto_choices %}
+            <option value="{{ val }}"
+              {% if atividade and atividade.aspectos_experienciais == val %}selected{% endif %}>
+              {{ label }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label><span class="emoji">🎯</span> Objetivos de Aprendizagem e Desenvolvimento</label>
+        <textarea name="objetivos" class="form-control" required
+          placeholder="Descreva os objetivos de aprendizagem e desenvolvimento conforme a BNCC...">{{ atividade.objetivos|default:'' }}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label><span class="emoji">💡</span> Experiências Pensadas para e com as Crianças</label>
+        <textarea name="experiencias_pensadas" class="form-control" required
+          placeholder="Descreva as experiências, atividades e brincadeiras planejadas...">{{ atividade.experiencias_pensadas|default:'' }}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label><span class="emoji">📦</span> Recursos Necessários</label>
+        <textarea name="recursos" class="form-control" style="min-height:70px;"
+          placeholder="Ex: Papel A4, Tinta guache, Cola, Tesoura sem ponta, Balões...">{{ atividade.recursos|default:'' }}</textarea>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex; gap:1rem; justify-content:center;">
+    <button type="submit" class="btn btn-primary" style="font-size:1rem; padding:12px 32px;">
+      {% if action == 'nova' %}🌟 Adicionar Atividade{% else %}💾 Salvar{% endif %}
+    </button>
+    <a href="{% url 'plano_detalhe' plano.pk %}" class="btn btn-outline">↩️ Cancelar</a>
+  </div>
+</form>
+{% endblock %}

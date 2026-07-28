@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}🗑️ Excluir Atividade{% endblock %}
+{% block content %}
+<div style="max-width:500px; margin:3rem auto; text-align:center;">
+  <div class="card">
+    <div class="card-body" style="padding:2.5rem;">
+      <div style="font-size:4rem; margin-bottom:1rem;">🗑️</div>
+      <h2 style="font-family:'Fredoka One',cursive; color:var(--rosa); margin-bottom:1rem;">Excluir Atividade?</h2>
+      <p style="color:#7B6B8A; margin-bottom:2rem;">
+        {{ atividade.get_dia_semana_display }} — {{ atividade.codigo_alfanumerico }}<br>
+        <small>{{ atividade.experiencias_pensadas|truncatechars:80 }}</small>
+      </p>
+      <form method="post" style="display:flex; gap:1rem; justify-content:center;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">🗑️ Excluir</button>
+        <a href="{% url 'plano_detalhe' atividade.plano.pk %}" class="btn btn-outline">↩️ Cancelar</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

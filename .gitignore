@@ -1,0 +1,51 @@
+# Django
+*.pyc
+__pycache__/
+*.pyo
+*.pyd
+db.sqlite3
+*.sqlite3
+*.log
+local_settings.py
+
+# Ambiente virtual
+venv/
+env/
+.env/
+.venv/
+
+# Variáveis de ambiente
+.env
+.env.local
+.env.production
+
+# Node / docx
+node_modules/
+package-lock.json
+yarn.lock
+*.zip
+
+# Arquivos gerados
+/tmp/
+*.docx.tmp
+*.json.tmp
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# macOS
+.DS_Store
+
+# Coletagem de estáticos
+staticfiles/
+static_root/
+
+# Uploads de usuário (dados sensíveis)
+media/

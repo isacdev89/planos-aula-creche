@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block title %}🌈 Dashboard — Planos da Creche{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div class="stars-decoration">🌟 🐣 🌸 🎈 🦋 🌼 🎀 🌟</div>
+  <h1>🌈 Planos de Aula — Educação Infantil</h1>
+  <p>Organize seu planejamento semanal com carinho e criatividade! 💕</p>
+  <div class="stars-decoration">🌟 🐣 🌸 🎈 🦋 🌼 🎀 🌟</div>
+</div>
+
+<!-- Stats -->
+<div class="grid-3" style="margin-bottom:2rem;">
+  <div class="card" style="text-align:center; border-color:rgba(255,107,157,0.3);">
+    <div class="card-body" style="padding:1.5rem;">
+      <div style="font-size:3rem;">📋</div>
+      <div style="font-family:'Fredoka One',cursive; font-size:2.5rem; color:var(--rosa);">{{ total_planos }}</div>
+      <div style="font-weight:800; color:#7B6B8A; font-size:0.9rem;">Planos Semanais</div>
+    </div>
+  </div>
+  <div class="card" style="text-align:center; border-color:rgba(6,214,160,0.3);">
+    <div class="card-body" style="padding:1.5rem;">
+      <div style="font-size:3rem;">🎯</div>
+      <div style="font-family:'Fredoka One',cursive; font-size:2.5rem; color:var(--verde);">{{ total_atividades }}</div>
+      <div style="font-weight:800; color:#7B6B8A; font-size:0.9rem;">Atividades Cadastradas</div>
+    </div>
+  </div>
+  <div class="card" style="text-align:center; border-color:rgba(198,125,255,0.3);">
+    <div class="card-body" style="padding:1.5rem;">
+      <div style="font-size:3rem;">🏫</div>
+      <div style="font-family:'Fredoka One',cursive; font-size:2.5rem; color:var(--lilas);">{{ escolas.count }}</div>
+      <div style="font-weight:800; color:#7B6B8A; font-size:0.9rem;">Escolas Cadastradas</div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick actions -->
+<div style="display:flex; gap:1rem; margin-bottom:2rem; flex-wrap:wrap;">
+  <a href="{% url 'plano_novo' %}" class="btn btn-primary">
+    ✨ Criar Novo Plano Semanal
+  </a>
+  <a href="{% url 'escola_nova' %}" class="btn btn-success">
+    🏫 Cadastrar Escola
+  </a>
+  <a href="{% url 'educadora_nova' %}" class="btn btn-warning">
+    👩‍🏫 Cadastrar Educadora
+  </a>
+</div>
+
+<!-- Plans list -->
+<div class="card">
+  <div class="card-header">
+    📚 Planos Semanais Cadastrados
+  </div>
+  <div class="card-body" style="padding:1rem;">
+    {% if planos %}
+    <table class="table-creche">
+      <thead>
+        <tr>
+          <th>📅 Período</th>
+          <th>🏫 Escola</th>
+          <th>👶 Fase</th>
+          <th>📖 Projeto</th>
+          <th>🎯 Atividades</th>
+          <th>⚙️ Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for plano in planos %}
+        <tr>
+          <td>
+            <strong style="color:var(--rosa);">{{ plano.data_inicio|date:"d/m" }}</strong>
+            a
+            <strong style="color:var(--rosa);">{{ plano.data_fim|date:"d/m/Y" }}</strong>
+          </td>
+          <td>
+            <span style="font-weight:700; color:#5D4A7E;">{{ plano.escola.nome }}</span>
+          </td>
+          <td>
+            <span class="badge badge-lilas">{{ plano.get_fase_display }}</span>
+            {% if plano.fase_creche %}
+            <br><span class="badge badge-azul" style="margin-top:3px;">{{ plano.get_fase_creche_display }}</span>
+            {% endif %}
+          </td>
+          <td style="color:#7B6B8A; font-size:0.85rem;">
+            {{ plano.projeto_desenvolvido|default:"—"|truncatechars:40 }}
+          </td>
+          <td style="text-align:center;">
+            <span class="badge badge-verde">{{ plano.atividades.count }} ativ.</span>
+          </td>
+          <td>
+            <a href="{% url 'plano_detalhe' plano.pk %}" class="btn btn-primary btn-sm">👁️ Ver</a>
+            <a href="{% url 'plano_editar' plano.pk %}" class="btn btn-warning btn-sm">✏️</a>
+            <a href="{% url 'plano_excluir' plano.pk %}" class="btn btn-danger btn-sm">🗑️</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <span class="empty-emoji">📝</span>
+      <h3>Nenhum plano ainda!</h3>
+      <p>Clique em "Criar Novo Plano Semanal" para começar 🌟</p>
+      <br>
+      <a href="{% url 'plano_novo' %}" class="btn btn-primary">✨ Criar Primeiro Plano</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

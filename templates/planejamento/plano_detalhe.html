@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+{% block title %}📋 {{ plano.escola.nome }} — {{ plano.data_inicio|date:"d/m" }} a {{ plano.data_fim|date:"d/m/Y" }}{% endblock %}
+{% block content %}
+
+<!-- Header do Plano -->
+<div style="background:linear-gradient(135deg, var(--rosa) 0%, var(--lilas) 50%, var(--azul) 100%);
+  border-radius:var(--radius); padding:2rem; color:white; margin-bottom:2rem;
+  box-shadow:0 8px 32px rgba(199,125,255,0.35); position:relative; overflow:hidden;">
+  <div style="position:absolute;top:-20px;right:-20px;font-size:8rem;opacity:.1;">🌈</div>
+  <div style="font-family:'Fredoka One',cursive; font-size:1rem; opacity:.85; margin-bottom:.3rem;">
+    📋 FICHA DE PLANEJAMENTO SEMANAL — {{ plano.ano }}
+  </div>
+  <h1 style="font-family:'Fredoka One',cursive; font-size:1.8rem; text-shadow:2px 2px 8px rgba(0,0,0,.2); margin-bottom:1rem;">
+    🏫 {{ plano.escola.nome }}
+  </h1>
+  <div style="display:flex; gap:1rem; flex-wrap:wrap; font-size:.9rem; font-weight:700;">
+    <span style="background:rgba(255,255,255,.2);padding:4px 14px;border-radius:50px;backdrop-filter:blur(4px);">
+      📅 {{ plano.data_inicio|date:"d/m/Y" }} a {{ plano.data_fim|date:"d/m/Y" }}
+    </span>
+    <span style="background:rgba(255,255,255,.2);padding:4px 14px;border-radius:50px;backdrop-filter:blur(4px);">
+      🌱 {{ plano.get_fase_display }}{% if plano.fase_creche %} — {{ plano.get_fase_creche_display }}{% endif %}
+    </span>
+    <span style="background:rgba(255,255,255,.2);padding:4px 14px;border-radius:50px;backdrop-filter:blur(4px);">
+      📖 {{ plano.get_periodo_display }}
+    </span>
+    <span style="background:rgba(255,255,255,.2);padding:4px 14px;border-radius:50px;backdrop-filter:blur(4px);">
+      🎯 {{ plano.atividades.count }} atividades
+    </span>
+  </div>
+</div>
+
+<!-- Actions -->
+<div style="display:flex; gap:.75rem; margin-bottom:2rem; flex-wrap:wrap; align-items:center;">
+  <a href="{% url 'atividade_nova' plano.pk %}" class="btn btn-success">
+    ➕ Adicionar Atividade
+  </a>
+  <a href="{% url 'plano_exportar_docx' plano.pk %}" class="btn btn-primary" style="background:linear-gradient(135deg,#2563eb,#1d4ed8);box-shadow:0 4px 15px rgba(37,99,235,0.4);">
+    📄 Exportar DOCX (Impressão)
+  </a>
+  <a href="{% url 'plano_editar' plano.pk %}" class="btn btn-warning">
+    ✏️ Editar Plano
+  </a>
+  <a href="{% url 'plano_excluir' plano.pk %}" class="btn btn-danger">
+    🗑️ Excluir
+  </a>
+  <a href="{% url 'dashboard' %}" class="btn btn-outline" style="margin-left:auto;">
+    ↩️ Voltar
+  </a>
+</div>
+
+<!-- Infos pedagógicas -->
+<div class="grid-2" style="margin-bottom:2rem;">
+  <div class="card">
+    <div class="card-header">🎓 Dados Pedagógicos</div>
+    <div class="card-body">
+      {% if plano.projeto_desenvolvido %}
+      <p style="margin-bottom:.8rem;">
+        <strong style="color:var(--rosa);">🎪 Projeto:</strong><br>
+        <span style="color:#5D4A7E;">{{ plano.projeto_desenvolvido }}</span>
+      </p>
+      {% endif %}
+      {% if plano.eixos_norteadores %}
+      <p style="margin-bottom:.8rem;">
+        <strong style="color:var(--rosa);">🧭 Eixos Norteadores:</strong><br>
+        <span style="color:#5D4A7E;">{{ plano.eixos_norteadores }}</span>
+      </p>
+      {% endif %}
+      {% if plano.direitos_aprendizagem %}
+      <p>
+        <strong style="color:var(--rosa);">📖 Direitos de Aprendizagem:</strong><br>
+        {% for d in plano.direitos_aprendizagem.split %}
+        <span class="badge badge-lilas" style="margin:2px;">{{ d }}</span>
+        {% endfor %}
+      </p>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">👑 Equipe</div>
+    <div class="card-body">
+      {% if plano.educadoras.all %}
+      <p style="margin-bottom:.8rem;">
+        <strong style="color:var(--rosa);">👩‍🏫 Educadoras:</strong><br>
+        {% for ed in plano.educadoras.all %}
+        <span class="badge badge-rosa" style="margin:2px;">{{ ed.nome }}</span>
+        {% endfor %}
+      </p>
+      {% endif %}
+      {% if plano.gestor %}
+      <p style="margin-bottom:.5rem;"><strong>👩‍💼 Gestora:</strong> {{ plano.gestor }}</p>
+      {% endif %}
+      {% if plano.pedagoga %}
+      <p style="margin-bottom:.5rem;"><strong>📚 Pedagoga:</strong> {{ plano.pedagoga }}</p>
+      {% endif %}
+      {% if plano.apoio_pedagogico %}
+      <p><strong>🤝 Apoio:</strong> {{ plano.apoio_pedagogico }}</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Activities by day -->
+<div class="card">
+  <div class="card-header">📅 Atividades por Dia</div>
+  <div class="card-body" style="padding:1.5rem;">
+    {% if dias_ordenados %}
+    {% for data, dia, ativs in dias_ordenados %}
+    <div style="margin-bottom:2rem;">
+      <!-- Day header -->
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:1rem;">
+        <div style="background:linear-gradient(135deg, var(--amarelo), var(--laranja));
+          color:white; font-family:'Fredoka One',cursive; font-size:1rem;
+          padding:8px 20px; border-radius:50px; box-shadow:0 4px 12px rgba(255,161,28,.3);">
+          {% if dia == 'segunda' %}📅 Segunda-feira
+          {% elif dia == 'terca' %}📅 Terça-feira
+          {% elif dia == 'quarta' %}📅 Quarta-feira
+          {% elif dia == 'quinta' %}📅 Quinta-feira
+          {% elif dia == 'sexta' %}📅 Sexta-feira
+          {% else %}📅 Sábado{% endif %}
+          — {{ data|date:"d/m/Y" }}
+        </div>
+        <div style="flex:1; height:2px; background:linear-gradient(to right, rgba(255,161,28,.3), transparent);"></div>
+      </div>
+
+      <!-- Activities grid -->
+      <div style="display:flex; flex-direction:column; gap:1rem;">
+        {% for at in ativs %}
+        <div style="background: linear-gradient(135deg, #FFFBFF 0%, #FFF0FA 100%);
+          border-radius:16px; border:2px solid rgba(255,107,157,0.15);
+          padding:1.2rem; position:relative; overflow:hidden;">
+
+          <!-- Decorative corner -->
+          <div style="position:absolute;top:-10px;right:-10px;font-size:3rem;opacity:.06;">🌸</div>
+
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:1rem;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              {% if at.codigo_alfanumerico %}
+              <span class="badge badge-azul" style="font-size:.8rem;">{{ at.codigo_alfanumerico }}</span>
+              {% endif %}
+              <span class="badge badge-lilas">{{ at.get_campo_experiencias_display }}</span>
+              <span class="badge badge-rosa">{{ at.get_aspectos_experienciais_display }}</span>
+            </div>
+            <div style="display:flex; gap:.5rem;">
+              <a href="{% url 'atividade_editar' at.pk %}" class="btn btn-warning btn-sm">✏️</a>
+              <a href="{% url 'atividade_excluir' at.pk %}" class="btn btn-danger btn-sm">🗑️</a>
+            </div>
+          </div>
+
+          <div class="grid-2" style="gap:1rem;">
+            <div>
+              <p style="font-weight:800; color:var(--rosa); font-size:.8rem; text-transform:uppercase; letter-spacing:1px; margin-bottom:.3rem;">
+                🎯 Objetivos de Aprendizagem
+              </p>
+              <p style="color:#3D2C4E; font-size:.9rem; line-height:1.5;">{{ at.objetivos }}</p>
+            </div>
+            <div>
+              <p style="font-weight:800; color:var(--verde); font-size:.8rem; text-transform:uppercase; letter-spacing:1px; margin-bottom:.3rem;">
+                💡 Experiências Pensadas
+              </p>
+              <p style="color:#3D2C4E; font-size:.9rem; line-height:1.5;">{{ at.experiencias_pensadas }}</p>
+            </div>
+          </div>
+
+          {% if at.recursos %}
+          <div style="margin-top:.8rem; padding:.6rem 1rem;
+            background:rgba(6,214,160,.08); border-radius:10px; border-left:4px solid var(--verde);">
+            <span style="font-weight:800; color:#05916B; font-size:.8rem;">📦 Recursos: </span>
+            <span style="color:#3D2C4E; font-size:.85rem;">{{ at.recursos }}</span>
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state">
+      <span class="empty-emoji">🎨</span>
+      <h3>Nenhuma atividade ainda!</h3>
+      <p>Adicione as primeiras atividades do planejamento 🌟</p>
+      <br>
+      <a href="{% url 'atividade_nova' plano.pk %}" class="btn btn-success">➕ Adicionar Atividade</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,9 @@
+{
+  "name": "planos-aula-creche",
+  "version": "1.0.0",
+  "description": "Gerador de DOCX para Planos de Aula da Creche",
+  "main": "gerar_docx.js",
+  "dependencies": {
+    "docx": "^9.6.1"
+  }
+}

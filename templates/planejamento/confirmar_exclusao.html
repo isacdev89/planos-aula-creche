@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}🗑️ Confirmar Exclusão{% endblock %}
+{% block content %}
+<div style="max-width:500px; margin:3rem auto; text-align:center;">
+  <div class="card">
+    <div class="card-body" style="padding:2.5rem;">
+      <div style="font-size:4rem; margin-bottom:1rem;">🗑️</div>
+      <h2 style="font-family:'Fredoka One',cursive; color:var(--rosa); margin-bottom:1rem;">
+        Tem certeza?
+      </h2>
+      <p style="color:#7B6B8A; margin-bottom:.5rem;">Você está prestes a excluir o plano:</p>
+      <p style="font-weight:800; color:#3D2C4E; margin-bottom:2rem;">
+        {{ plano.escola.nome }} — {{ plano.data_inicio|date:"d/m" }} a {{ plano.data_fim|date:"d/m/Y" }}
+      </p>
+      <p style="color:#FF5757; font-size:.85rem; margin-bottom:2rem;">
+        ⚠️ Todas as atividades deste plano também serão excluídas!
+      </p>
+      <form method="post" style="display:flex; gap:1rem; justify-content:center;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">🗑️ Sim, Excluir</button>
+        <a href="{% url 'plano_detalhe' plano.pk %}" class="btn btn-outline">↩️ Cancelar</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

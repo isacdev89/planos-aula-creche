@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}🏫 Nova Escola{% endblock %}
+{% block content %}
+<div style="max-width:500px; margin:3rem auto;">
+  <div class="page-header"><h1>🏫 Cadastrar Escola</h1></div>
+  <div class="card">
+    <div class="card-body" style="padding:2rem;">
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+          <label><span class="emoji">🏫</span> Nome da Escola Municipal</label>
+          <input type="text" name="nome" class="form-control" required
+            placeholder="Creche Municipal Maria Emília...">
+        </div>
+        <div style="display:flex; gap:1rem; justify-content:center; margin-top:1.5rem;">
+          <button type="submit" class="btn btn-primary">💾 Cadastrar</button>
+          <a href="{% url 'dashboard' %}" class="btn btn-outline">↩️ Voltar</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
